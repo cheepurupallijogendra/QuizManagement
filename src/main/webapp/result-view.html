@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Assessment Result | Online Quiz System</title>
+  <!-- Bootstrap 5.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- Google Fonts Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-light">
+
+  <!-- Nav -->
+  <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+    <div class="container-fluid px-4">
+      <a class="navbar-brand navbar-brand-custom" href="index.html">
+        <i class="bi bi-mortarboard-fill"></i>
+        <span>QuizMaster</span>
+      </a>
+      <div id="navbar-auth-links"></div>
+    </div>
+  </nav>
+
+  <div class="container py-4">
+
+    <!-- Loading State -->
+    <div id="result-loading" class="text-center py-5">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="text-muted mt-2">Loading performance evaluation...</p>
+    </div>
+
+    <!-- Result Content -->
+    <div id="result-content" class="d-none">
+
+      <!-- Hero Result Card -->
+      <div id="result-status-card" class="card-custom result-header-card result-pass mb-4">
+        <div class="mb-2" id="result-icon-container">
+          <i class="bi bi-trophy-fill text-warning fs-1"></i>
+        </div>
+        <h2 class="fw-bold mb-1" id="result-status-text">Congratulations, You Passed!</h2>
+        <p class="text-muted mb-3" id="result-meta-text">Completed by Student on Date</p>
+
+        <div class="d-flex justify-content-center align-items-baseline gap-2 mb-1">
+          <span class="result-score-display" id="result-percentage-display">80%</span>
+          <span class="text-muted fs-5">Score: <strong id="result-score-marks">40 / 50</strong></span>
+        </div>
+
+        <div class="text-muted small mb-3">
+          <i class="bi bi-clock-history me-1 text-primary"></i> <span id="result-finished-time">Finished on Date at Time</span>
+        </div>
+
+        <div class="d-flex justify-content-center gap-3">
+          <a id="btn-retake" href="#" class="btn btn-primary-custom">
+            <i class="bi bi-arrow-repeat me-1"></i> Retake This Quiz
+          </a>
+          <a href="student-dashboard.html" class="btn btn-outline-custom">
+            <i class="bi bi-speedometer2 me-1"></i> Back to Dashboard
+          </a>
+          <button class="btn btn-outline-custom" onclick="window.print()">
+            <i class="bi bi-printer me-1"></i> Print Result
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Metrics Grid & Performance Chart -->
+      <div class="row g-4 mb-4">
+        <!-- Breakdown Metrics -->
+        <div class="col-lg-8">
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <div class="stat-card">
+                <div>
+                  <div class="stat-value text-success" id="res-correct-count">0</div>
+                  <div class="stat-label">Correct Answers</div>
+                </div>
+                <div class="stat-icon text-success bg-success-subtle"><i class="bi bi-check-circle"></i></div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="stat-card">
+                <div>
+                  <div class="stat-value text-danger" id="res-wrong-count">0</div>
+                  <div class="stat-label">Wrong Answers</div>
+                </div>
+                <div class="stat-icon text-danger bg-danger-subtle"><i class="bi bi-x-circle"></i></div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="stat-card">
+                <div>
+                  <div class="stat-value text-warning" id="res-unanswered-count">0</div>
+                  <div class="stat-label">Unanswered Questions</div>
+                </div>
+                <div class="stat-icon text-warning bg-warning-subtle"><i class="bi bi-dash-circle"></i></div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="stat-card">
+                <div>
+                  <div class="stat-value text-primary" id="res-time-taken">0s</div>
+                  <div class="stat-label">Time Taken</div>
+                </div>
+                <div class="stat-icon text-primary bg-primary-subtle"><i class="bi bi-stopwatch"></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Doughnut Score Chart -->
+        <div class="col-lg-4">
+          <div class="card-custom h-100 p-3 d-flex flex-column align-items-center justify-content-center">
+            <h6 class="fw-bold text-muted small mb-2">Accuracy Breakdown</h6>
+            <div style="position: relative; width: 100%; max-width: 200px; height: 180px;">
+              <canvas id="resultDoughnutChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Question-by-Question Detailed Review -->
+      <div class="card-custom mb-4">
+        <div class="card-custom-header">
+          <h5 class="fw-bold mb-0"><i class="bi bi-list-check text-primary me-2"></i>Detailed Question Review</h5>
+          <span class="badge bg-light text-muted border">Automatic Evaluation</span>
+        </div>
+        <div class="card-custom-body" id="questions-review-container">
+          <!-- Injected dynamically -->
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <footer class="footer-custom mt-5">
+    <div class="container text-center text-muted small">
+      Online Quiz Management System • Java Full-Stack Academic Project
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let doughnutChart = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const attemptId = urlParams.get('attemptId');
+
+      if (!attemptId) {
+        alert('No attempt specified');
+        window.location.href = 'student-dashboard.html';
+        return;
+      }
+
+      await loadResult(attemptId);
+    });
+
+    async function loadResult(attemptId) {
+      let raw = null;
+      const res = await apiRequest(`/student/results/${attemptId}`);
+      if (res && res.success && res.data) {
+        raw = res.data;
+      } else {
+        // Fallback: check localStorage for saved attempt/result
+        const cached = localStorage.getItem(`result_${attemptId}`) || localStorage.getItem(`attempt_${attemptId}`);
+        if (cached) {
+          try { raw = JSON.parse(cached); } catch (e) {}
+        }
+      }
+
+      document.getElementById('result-loading').classList.add('d-none');
+
+      if (!raw) {
+        alert(res && res.message ? res.message : 'Unable to load result attempt.');
+        window.location.href = 'student-dashboard.html';
+        return;
+      }
+
+      // Normalize result properties safely
+      const att = raw.attempt || raw;
+      const qz = raw.quiz || {};
+      const score = raw.scoreObtained !== undefined ? raw.scoreObtained : (raw.score !== undefined ? raw.score : (att.score !== undefined ? att.score : 0));
+      const totalMarks = raw.totalMarks || att.totalMarks || qz.totalMarks || 50;
+      let percentage = raw.percentage !== undefined ? raw.percentage : (att.percentage !== undefined ? att.percentage : (totalMarks > 0 ? (score / totalMarks) * 100 : 0));
+      percentage = Number(percentage);
+      if (isNaN(percentage)) percentage = 0;
+
+      const passed = raw.passed !== undefined ? !!raw.passed : (att.passed !== undefined ? !!att.passed : (percentage >= 50));
+      const studentName = raw.studentName || att.studentName || (Auth.getUser() ? Auth.getUser().name : 'Student Candidate');
+      const quizTitle = raw.quizTitle || att.quizTitle || qz.title || 'Java Assessment';
+      const quizId = raw.quizId || att.quizId || qz.id || 1;
+
+      const reviews = raw.reviews || att.reviews || [];
+      const totalQ = raw.totalQuestions || (reviews && reviews.length ? reviews.length : (qz.questions ? qz.questions.length : 10));
+      const correctAnswers = raw.correctAnswers !== undefined ? raw.correctAnswers : (att.correctAnswers !== undefined ? att.correctAnswers : Math.round((percentage / 100) * totalQ));
+      const wrongAnswers = raw.wrongAnswers !== undefined ? raw.wrongAnswers : (att.wrongAnswers !== undefined ? att.wrongAnswers : Math.max(0, totalQ - correctAnswers));
+      const unansweredQuestions = raw.unansweredQuestions !== undefined ? raw.unansweredQuestions : (att.unansweredQuestions !== undefined ? att.unansweredQuestions : 0);
+      const timeTaken = (raw.timeTakenSeconds !== undefined && raw.timeTakenSeconds !== null) 
+        ? raw.timeTakenSeconds 
+        : ((att.timeTakenSeconds !== undefined && att.timeTakenSeconds !== null) ? att.timeTakenSeconds : 10);
+
+      document.getElementById('result-content').classList.remove('d-none');
+
+      // Update Header Card
+      const card = document.getElementById('result-status-card');
+      const icon = document.getElementById('result-icon-container');
+      const title = document.getElementById('result-status-text');
+
+      if (passed) {
+        card.className = 'card-custom result-header-card result-pass mb-4';
+        icon.innerHTML = '<i class="bi bi-trophy-fill text-warning fs-1"></i>';
+        title.innerText = 'Congratulations, You Passed!';
+      } else {
+        card.className = 'card-custom result-header-card result-fail mb-4';
+        icon.innerHTML = '<i class="bi bi-arrow-repeat text-danger fs-1"></i>';
+        title.innerText = 'Quiz Completed - Needs Improvement';
+      }
+
+      document.getElementById('result-meta-text').innerHTML = 
+        `Student: <strong>${escapeHtml(studentName)}</strong> • Quiz: <strong>${escapeHtml(quizTitle)}</strong> • Required to Pass: <strong>50%</strong>`;
+      document.getElementById('result-percentage-display').innerText = `${percentage.toFixed(1)}%`;
+      document.getElementById('result-score-marks').innerText = `${score} / ${totalMarks}`;
+      document.getElementById('btn-retake').href = `quiz-view.html?id=${quizId}`;
+
+      // Metrics
+      document.getElementById('res-correct-count').innerText = correctAnswers;
+      document.getElementById('res-wrong-count').innerText = wrongAnswers;
+      document.getElementById('res-unanswered-count').innerText = unansweredQuestions;
+
+      const timeTakenDisplay = timeTaken < 60 ? `${timeTaken}s` : `${Math.floor(timeTaken / 60)}m ${timeTaken % 60}s`;
+      document.getElementById('res-time-taken').innerText = timeTakenDisplay;
+
+      // Format completion time in user's local timezone (e.g., Nov 04, 2026, 09:12:35 PM)
+      let formattedDate = '';
+      try {
+        const rawDate = raw.attemptDate || att.attemptDate;
+        const d = rawDate ? new Date(rawDate.replace ? rawDate.replace(' ', 'T') : rawDate) : new Date();
+        formattedDate = isNaN(d.getTime()) ? (rawDate || new Date().toLocaleString()) : d.toLocaleString('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true
+        });
+      } catch (e) {
+        formattedDate = new Date().toLocaleString();
+      }
+
+      const finishEl = document.getElementById('result-finished-time');
+      if (finishEl) {
+        finishEl.innerHTML = `Finished on: <strong>${formattedDate}</strong> • Duration: <strong>${timeTakenDisplay}</strong>`;
+      }
+
+      // Chart
+      renderChart(correctAnswers, wrongAnswers, unansweredQuestions);
+
+      // Question Reviews
+      renderQuestionReviews(reviews);
+    }
+
+    function renderChart(correct, wrong, unanswered) {
+      const ctx = document.getElementById('resultDoughnutChart');
+      if (!ctx) return;
+
+      if (doughnutChart) doughnutChart.destroy();
+
+      doughnutChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Correct', 'Wrong', 'Unanswered'],
+          datasets: [{
+            data: [correct, wrong, unanswered],
+            backgroundColor: ['#10b981', '#ef4444', '#f59e0b'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom' }
+          },
+          cutout: '65%'
+        }
+      });
+    }
+
+    function renderQuestionReviews(reviews) {
+      const container = document.getElementById('questions-review-container');
+      if (!container) return;
+
+      if (!reviews || reviews.length === 0) {
+        container.innerHTML = '<p class="text-muted p-3">No individual question details available.</p>';
+        return;
+      }
+
+      container.innerHTML = reviews.map((q, idx) => {
+        const userChoice = q.selectedAnswer || (q.userAnswer && q.userAnswer !== 'Not Answered' ? q.userAnswer : null);
+        const isRight = (q.correct !== undefined) 
+          ? !!q.correct 
+          : ((q.isCorrect !== undefined) 
+            ? !!q.isCorrect 
+            : (userChoice && q.correctAnswer && userChoice.toUpperCase() === q.correctAnswer.toUpperCase()));
+        
+        let badge = '';
+        if (!userChoice) {
+          badge = '<span class="badge bg-warning text-dark"><i class="bi bi-dash-circle me-1"></i> Not Answered (0 Marks)</span>';
+        } else if (isRight) {
+          badge = '<span class="badge bg-success text-white"><i class="bi bi-check-circle-fill me-1"></i> Correct (+10 Marks)</span>';
+        } else {
+          badge = `<span class="badge bg-danger text-white"><i class="bi bi-x-circle-fill me-1"></i> Incorrect (You Chose Option ${escapeHtml(userChoice)})</span>`;
+        }
+
+        const renderOpt = (key, text) => {
+          let styleClass = 'border rounded p-2';
+          let iconPrefix = '';
+          let tagSuffix = '';
+
+          const isThisCorrect = q.correctAnswer && (q.correctAnswer.toUpperCase() === key.toUpperCase());
+          const isThisSelected = userChoice && (userChoice.toUpperCase() === key.toUpperCase());
+
+          if (isThisCorrect) {
+            styleClass = 'border border-2 border-success bg-success-subtle text-success-emphasis fw-bold rounded p-2';
+            iconPrefix = '<i class="bi bi-check-circle-fill text-success me-1"></i> ';
+            tagSuffix = ' <span class="badge bg-success float-end">Correct Answer</span>';
+          } else if (isThisSelected && !isRight) {
+            styleClass = 'border border-2 border-danger bg-danger-subtle text-danger fw-bold rounded p-2';
+            iconPrefix = '<i class="bi bi-x-circle-fill text-danger me-1"></i> ';
+            tagSuffix = ' <span class="badge bg-danger float-end">Your Choice</span>';
+          } else {
+            styleClass = 'border rounded p-2 text-muted bg-white';
+          }
+          return `<div class="col-md-6 ${styleClass}">${iconPrefix}<strong>${key})</strong> ${escapeHtml(text || '')}${tagSuffix}</div>`;
+        };
+
+        return `
+          <div class="card mb-3 border shadow-sm ${isRight ? 'border-success-subtle' : (userChoice ? 'border-danger-subtle' : 'border-warning-subtle')}">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <h6 class="fw-bold mb-0">Q${idx + 1}. ${escapeHtml(q.questionText)}</h6>
+                <div>${badge}</div>
+              </div>
+              <div class="row g-2 small mt-2">
+                ${renderOpt('A', q.optionA)}
+                ${renderOpt('B', q.optionB)}
+                ${renderOpt('C', q.optionC)}
+                ${renderOpt('D', q.optionD)}
+              </div>
+              <div class="mt-3 pt-2 border-top text-muted small d-flex flex-wrap justify-content-between align-items-center">
+                <span>Correct Answer: <strong class="text-success"><i class="bi bi-check2-circle me-1"></i>Option ${q.correctAnswer}</strong></span>
+                <span>Your Answer: <strong class="${isRight ? 'text-success' : (userChoice ? 'text-danger' : 'text-warning')}">${userChoice ? 'Option ' + userChoice : 'Not Answered'}</strong></span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>
+
